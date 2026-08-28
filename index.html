@@ -1,0 +1,860 @@
+<title>Wreckroom</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Rubik:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+  :root{
+    --board:#F1E6D2;
+    --board-panel:#E7D8BC;
+    --board-panel-2:#DFCDA8;
+    --board-inset:#D6C296;
+    --ink:#2E2013;
+    --ink-soft:#6B5A44;
+    --ink-faint:#95866D;
+    --accent:#E14F72;
+    --accent-strong:#C23A5B;
+    --accent-ink:#2E0B14;
+    --slime:#6FAE2E;
+    --slime-dark:#4C7E1E;
+    --sky:#3E97C4;
+    --sun:#E8A23D;
+    --char:#241A10;
+    --hairline:rgba(46,32,19,0.16);
+    --shadow:rgba(40,28,14,0.28);
+    --paper-bg:#FBF6E9;
+    --paper-line:rgba(46,32,19,0.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --board:#1B140C;
+      --board-panel:#241B10;
+      --board-panel-2:#2C2013;
+      --board-inset:#170F08;
+      --ink:#F2E7D4;
+      --ink-soft:#C2B197;
+      --ink-faint:#8A7B62;
+      --accent:#F06E8E;
+      --accent-strong:#F68CA6;
+      --accent-ink:#2E0B14;
+      --slime:#8FCB4C;
+      --slime-dark:#679A32;
+      --sky:#63B4DE;
+      --sun:#F0B75B;
+      --char:#0E0A06;
+      --hairline:rgba(242,231,212,0.14);
+      --shadow:rgba(0,0,0,0.6);
+      --paper-bg:#EFE3C8;
+      --paper-line:rgba(46,32,19,0.14);
+    }
+  }
+  :root[data-theme="dark"]{
+    --board:#1B140C; --board-panel:#241B10; --board-panel-2:#2C2013; --board-inset:#170F08;
+    --ink:#F2E7D4; --ink-soft:#C2B197; --ink-faint:#8A7B62;
+    --accent:#F06E8E; --accent-strong:#F68CA6; --accent-ink:#2E0B14;
+    --slime:#8FCB4C; --slime-dark:#679A32; --sky:#63B4DE; --sun:#F0B75B; --char:#0E0A06;
+    --hairline:rgba(242,231,212,0.14); --shadow:rgba(0,0,0,0.6);
+    --paper-bg:#EFE3C8; --paper-line:rgba(46,32,19,0.14);
+  }
+
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--board); color:var(--ink);
+    font-family:"Rubik",ui-sans-serif,system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.55;
+    overscroll-behavior-y:contain;
+  }
+  h1,h2,h3{font-family:"Baloo 2",ui-rounded,sans-serif; text-wrap:balance; margin:0;}
+  .mono{font-family:"IBM Plex Mono","SFMono-Regular",Consolas,monospace;}
+  .eyebrow{font-family:"Rubik",sans-serif; font-weight:600; font-size:0.68rem; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-faint);}
+  button{font-family:inherit;}
+
+  .wrap{max-width:900px; margin:0 auto; padding:2.6rem 1.4rem 4.5rem;}
+
+  .masthead{display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; margin-bottom:1.6rem; flex-wrap:wrap;}
+  .masthead .name{font-size:clamp(2.1rem,5.5vw,2.9rem); font-weight:800; color:var(--accent-strong); letter-spacing:-0.01em;}
+  .masthead .tag{color:var(--ink-soft); max-width:30rem; margin-top:0.3rem; font-size:0.95rem;}
+
+  .btn{border:1px solid var(--hairline); background:var(--board-panel-2); color:var(--ink); padding:0.6rem 1.05rem; border-radius:999px; font-size:0.85rem; font-weight:600; cursor:pointer; transition:transform 0.1s ease; touch-action:manipulation; user-select:none; -webkit-touch-callout:none;}
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:scale(0.95);}
+  .btn:focus-visible{outline:2px solid var(--sky); outline-offset:2px;}
+  .btn.ghost{background:transparent;}
+  .btn.small{padding:0.42rem 0.85rem; font-size:0.76rem;}
+  .btn[disabled]{opacity:0.4; cursor:not-allowed; transform:none;}
+
+  /* tabs */
+  .tabs{display:flex; gap:0.6rem; margin-bottom:1.4rem;}
+  .tab{flex:1; border:1px solid var(--hairline); background:var(--board-panel); color:var(--ink-soft); font-family:"Baloo 2"; font-weight:700; font-size:1rem; padding:0.75rem 1rem; border-radius:16px; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-touch-callout:none; transition:transform 0.1s ease;}
+  .tab:active{transform:scale(0.97);}
+  .tab[aria-selected="true"]{background:var(--accent); color:#fff; border-color:transparent; box-shadow:0 10px 22px -14px var(--shadow);}
+
+  .panel{background:var(--board-panel); border:1px solid var(--hairline); border-radius:22px; padding:1.8rem; box-shadow:0 18px 40px -26px var(--shadow); margin-bottom:1.4rem;}
+
+  .stat-row{display:flex; gap:0.6rem; flex-wrap:wrap; margin-bottom:1.2rem;}
+  .stat-chip{background:var(--board-panel-2); border:1px solid var(--hairline); border-radius:12px; padding:0.5rem 0.85rem; min-width:8rem;}
+  .stat-chip .n{font-size:1.25rem; font-weight:700; transition:transform 0.18s ease;}
+  .stat-chip .n.bump{transform:scale(1.28);}
+  .stat-chip .l{font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase; color:var(--ink-faint);}
+
+  /* dump stage */
+  .dump-stage{position:relative; min-height:260px; display:flex; flex-direction:column; align-items:center; gap:0.3rem; overflow:visible;}
+  .bin-row{width:100%; display:flex; justify-content:flex-end;}
+  .paper{
+    width:min(360px,88vw); min-height:200px; background:var(--paper-bg);
+    background-image:repeating-linear-gradient(to bottom, transparent 0 27px, var(--paper-line) 27px 28px);
+    border-radius:6px; box-shadow:0 16px 30px -18px var(--shadow), 0 1px 0 rgba(255,255,255,0.4) inset;
+    transform:rotate(-1.4deg); padding:1.2rem 1.1rem; position:relative;
+  }
+  .paper textarea{
+    width:100%; height:170px; border:none; background:transparent; resize:none; outline:none;
+    font-family:"Rubik",sans-serif; font-size:0.95rem; color:var(--char); line-height:28px;
+  }
+  .paper textarea::placeholder{color:rgba(46,32,19,0.4);}
+  .char-edge{position:absolute; top:0; bottom:0; width:16px; pointer-events:none;
+    background:linear-gradient(to right, transparent, var(--char) 45%, var(--sun) 78%, #ffe9b8 94%, transparent);
+    filter:blur(0.5px); opacity:0.95;}
+
+  .bin{position:relative; width:48px; height:54px; z-index:2; margin-bottom:4px;}
+  .bin-body{width:100%; height:100%; background:var(--ink-soft); opacity:0.55;
+    clip-path:polygon(16% 14%, 84% 14%, 76% 100%, 24% 100%);
+    background-image:repeating-linear-gradient(to right, transparent 0 6px, rgba(255,255,255,0.25) 6px 7px);}
+  .bin-lid{position:absolute; top:4px; left:6%; width:88%; height:8px; background:var(--ink-soft); opacity:0.7; border-radius:2px;}
+  .bin-badge{position:absolute; top:-10px; right:-10px; background:var(--accent); color:#fff; font-family:"IBM Plex Mono"; font-weight:600; font-size:0.68rem; border-radius:999px; min-width:20px; height:20px; display:flex; align-items:center; justify-content:center; padding:0 4px;}
+
+  .hint{text-align:center; font-size:0.78rem; color:var(--ink-faint); margin:0.9rem 0 1.2rem;}
+
+  .tool-row{display:flex; gap:0.6rem; flex-wrap:wrap; justify-content:center;}
+  .tool-btn{background:var(--board-panel-2); border:1px solid var(--hairline); border-radius:14px; padding:0.75rem 1rem; cursor:pointer; min-width:9.5rem; text-align:center; transition:transform 0.1s ease; touch-action:manipulation; user-select:none; -webkit-touch-callout:none;}
+  .tool-btn:hover{transform:translateY(-2px);}
+  .tool-btn:active{transform:scale(0.95);}
+  .tool-btn:focus-visible{outline:2px solid var(--sky); outline-offset:2px;}
+  .tool-btn[disabled]{opacity:0.45; cursor:not-allowed; transform:none;}
+  .tool-btn .tname{display:block; font-family:"Baloo 2"; font-weight:700; font-size:0.92rem;}
+  .tool-btn .tdesc{display:block; font-size:0.72rem; color:var(--ink-faint); margin-top:0.1rem;}
+
+  .breakdown{text-align:center; font-size:0.74rem; color:var(--ink-faint); margin-top:0.9rem;}
+
+  /* particles */
+  .particle{position:absolute; left:0; top:0; pointer-events:none; will-change:transform,opacity;
+    animation:particle-fly var(--dur,700ms) var(--ease,cubic-bezier(.2,.7,.3,1)) forwards; animation-delay:var(--delay,0ms);}
+  @keyframes particle-fly{
+    0%{ transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+    100%{ transform:translate(var(--dx,0px), var(--dy,0px)) rotate(var(--rot,0deg)) scale(var(--scale-end,1)); opacity:0; }
+  }
+
+  .shake{animation:shake-kf 0.32s ease;}
+  @keyframes shake-kf{
+    0%,100%{ transform:translate(0,0); }
+    20%{ transform:translate(-4px,2px); }
+    40%{ transform:translate(4px,-2px); }
+    60%{ transform:translate(-3px,-1px); }
+    80%{ transform:translate(3px,1px); }
+  }
+
+  .crumpling{animation:crumple-kf 0.55s ease-in forwards;}
+  @keyframes crumple-kf{
+    0%{ transform:rotate(-1.4deg) scale(1,1); border-radius:6px; }
+    30%{ transform:rotate(6deg) scale(0.82,0.7); border-radius:20%; }
+    60%{ transform:rotate(-10deg) scale(0.55,0.62); border-radius:38%; }
+    100%{ transform:rotate(4deg) scale(0.36,0.4); border-radius:48%; }
+  }
+  .tossing{animation:toss-kf 0.62s cubic-bezier(.3,.6,.4,1) forwards;}
+  @keyframes toss-kf{
+    0%{ transform:translate(0,0) rotate(4deg) scale(0.36,0.4); opacity:1; }
+    55%{ transform:translate(var(--toss-mid-x,60px), var(--toss-mid-y,-90px)) rotate(220deg) scale(0.3,0.34); opacity:1; }
+    100%{ transform:translate(var(--toss-x,90px), var(--toss-y,-40px)) rotate(430deg) scale(0.16,0.18); opacity:0; }
+  }
+
+  /* toy grid */
+  .toy-grid{display:grid; grid-template-columns:1fr 1fr; gap:1.4rem;}
+  .toy-card.wide{grid-column:1 / -1;}
+  @media (max-width:640px){ .toy-grid{grid-template-columns:1fr;} }
+  .toy-card{background:var(--board-panel-2); border:1px solid var(--hairline); border-radius:16px; padding:1.1rem; display:flex; flex-direction:column; gap:0.8rem;}
+  .toy-head{display:flex; align-items:baseline; justify-content:space-between;}
+  .toy-head h3{font-size:1.05rem;}
+  .toy-stat{font-size:0.78rem; color:var(--ink-faint);}
+  .toy-hint{font-size:0.76rem; color:var(--ink-faint); text-align:center; margin:0;}
+
+  .bubble-grid{position:relative; display:grid; grid-template-columns:repeat(10,1fr); gap:5px; touch-action:none; user-select:none; -webkit-touch-callout:none;}
+  .bubble{aspect-ratio:1; border-radius:50%; border:none; padding:0; cursor:pointer;
+    background:
+      radial-gradient(circle at 32% 28%, rgba(255,255,255,0.85), rgba(255,255,255,0.05) 45%),
+      radial-gradient(circle at 60% 70%, var(--sky), #2c7ba3 90%);
+    box-shadow:0 2px 4px rgba(0,0,0,0.18), inset 0 1px 1px rgba(255,255,255,0.5);
+    transition:transform 0.08s ease;
+  }
+  .bubble.popped{
+    background:radial-gradient(circle at 50% 40%, rgba(0,0,0,0.18), transparent 60%), var(--board-inset);
+    box-shadow:inset 0 2px 4px rgba(0,0,0,0.35);
+    animation:pop-kf 0.28s ease;
+    cursor:default;
+  }
+  @keyframes pop-kf{
+    0%{ transform:scale(1); }
+    35%{ transform:scale(0.72); }
+    65%{ transform:scale(1.12); }
+    100%{ transform:scale(0.86); }
+  }
+  .bubble:not(.popped):active{ transform:scale(0.9); }
+
+  .slime-tray{position:relative; height:220px; background:radial-gradient(ellipse at center, var(--board-inset), var(--board-panel)); border-radius:14px; overflow:hidden;}
+  .slime-blob{
+    position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-75px 0 0 -75px;
+    background:linear-gradient(160deg, #a9e05a, var(--slime) 55%, var(--slime-dark));
+    border-radius:44% 56% 62% 38% / 48% 42% 58% 52%;
+    box-shadow:0 14px 24px -10px rgba(0,0,0,0.35), inset -10px -12px 20px rgba(0,0,0,0.15), inset 8px 8px 16px rgba(255,255,255,0.35);
+    cursor:grab; touch-action:none; user-select:none; -webkit-touch-callout:none;
+    transition:transform 0.14s cubic-bezier(.33,1,.68,1), border-radius 0.14s ease;
+  }
+  .slime-blob.pressed{ transform-origin:50% 85%; transform:scale(1.32,0.62); cursor:grabbing; }
+  .slime-blob.wobble{ animation:wobble-kf 0.6s cubic-bezier(.36,1.6,.4,1); }
+  @keyframes wobble-kf{
+    0%{ transform:scale(1.32,0.62); }
+    35%{ transform:scale(0.85,1.22); }
+    60%{ transform:scale(1.1,0.92); }
+    80%{ transform:scale(0.96,1.04); }
+    100%{ transform:scale(1,1); }
+  }
+
+  .sand-canvas{width:100%; height:220px; display:block; border-radius:14px; touch-action:none; user-select:none; -webkit-touch-callout:none;}
+
+  footer{margin-top:2rem; font-size:0.74rem; color:var(--ink-faint); text-align:center; max-width:32rem; margin-left:auto; margin-right:auto;}
+
+  @media (max-width:600px){
+    .wrap{padding:1.8rem 0.9rem 3.2rem;}
+    .masthead{gap:0.8rem;}
+    .masthead .tag{font-size:0.88rem;}
+    .panel{padding:1.15rem 0.9rem; border-radius:18px;}
+    .tabs{gap:0.5rem;}
+    .tab{padding:0.7rem 0.6rem; font-size:0.92rem; border-radius:13px;}
+    .stat-chip{padding:0.5rem 0.7rem; min-width:0; flex:1;}
+    .paper{padding:1rem 0.9rem;}
+    .paper textarea{height:130px; font-size:1rem;}
+    .tool-row{gap:0.55rem;}
+    .tool-btn{flex:1 1 44%; min-width:0; padding:0.9rem 0.6rem;}
+    .toy-card{padding:0.9rem;}
+    .toy-grid{gap:1rem;}
+    .bubble-grid{grid-template-columns:repeat(6,1fr); gap:8px;}
+    .slime-tray{height:200px;}
+    .slime-blob{width:130px; height:130px; margin:-65px 0 0 -65px;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{ animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div>
+      <div class="eyebrow">A place to let it out</div>
+      <h1 class="name">Wreckroom</h1>
+      <p class="tag">Write down what's weighing on you and wreck it — then unwind with a few things built to be messed with.</p>
+    </div>
+    <button class="btn ghost small" id="soundBtn" aria-pressed="false">Sound: off</button>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="Sections">
+    <button class="tab" role="tab" id="tabDump" aria-selected="true">Dump Zone</button>
+    <button class="tab" role="tab" id="tabToys" aria-selected="false">Toy Box</button>
+  </nav>
+
+  <section id="panelDump" class="panel" role="tabpanel" aria-labelledby="tabDump">
+    <div class="stat-row">
+      <div class="stat-chip"><div class="n mono" id="totalReleased">0</div><div class="l">Released all-time</div></div>
+      <div class="stat-chip"><div class="n mono" id="todayReleased">0</div><div class="l">Released today</div></div>
+    </div>
+
+    <div class="dump-stage" id="dumpStage">
+      <div class="bin-row">
+        <div class="bin" id="binEl" aria-hidden="true">
+          <div class="bin-lid"></div>
+          <div class="bin-body"></div>
+          <div class="bin-badge mono" id="binBadge">0</div>
+        </div>
+      </div>
+      <div class="paper" id="paperEl">
+        <textarea id="paperText" maxlength="240" placeholder="What's weighing on you? (blank paper works too)"></textarea>
+      </div>
+    </div>
+
+    <p class="hint">Nothing here is saved or sent anywhere — the moment you destroy it, it's gone.</p>
+
+    <div class="tool-row" id="toolRow">
+      <button class="tool-btn" data-method="crumple"><span class="tname">Crumple &amp; toss</span><span class="tdesc">ball it up, bin it</span></button>
+      <button class="tool-btn" data-method="shred"><span class="tname">Shred</span><span class="tdesc">strip by strip</span></button>
+      <button class="tool-btn" data-method="smash"><span class="tname">Smash</span><span class="tdesc">glass, everywhere</span></button>
+      <button class="tool-btn" data-method="burn"><span class="tname">Burn</span><span class="tdesc">watch it go</span></button>
+    </div>
+
+    <p class="breakdown" id="breakdown"></p>
+  </section>
+
+  <section id="panelToys" class="panel" role="tabpanel" aria-labelledby="tabToys" hidden>
+    <div class="toy-grid">
+      <div class="toy-card">
+        <div class="toy-head"><h3>Bubble wrap</h3><span class="toy-stat mono" id="poppedCount">0/60</span></div>
+        <div class="bubble-grid" id="bubbleGrid"></div>
+        <button class="btn ghost small" id="newSheetBtn">New sheet</button>
+      </div>
+
+      <div class="toy-card">
+        <div class="toy-head"><h3>Slime</h3><span class="toy-stat mono" id="squishCount">0 squishes</span></div>
+        <div class="slime-tray" id="slimeTray">
+          <div class="slime-blob" id="slimeBlob"></div>
+        </div>
+        <p class="toy-hint">Press, drag, let go</p>
+      </div>
+
+      <div class="toy-card wide">
+        <div class="toy-head"><h3>Sand tray</h3></div>
+        <canvas id="sandCanvas" class="sand-canvas"></canvas>
+        <button class="btn ghost small" id="smoothSandBtn">Smooth sand</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Wreckroom is a self-guided outlet, not a medical device or a substitute for therapy. Dump-zone entries are never saved, stored, or sent anywhere — they exist only long enough to be destroyed.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ================= HAPTICS ================= */
+  function haptic(pattern){
+    try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){ /* no-op */ }
+  }
+
+  /* ================= AUDIO ================= */
+  var audioCtx = null, noiseBuffer = null, soundOn = false;
+  function ensureAudio(){
+    if(!audioCtx){
+      try{
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        noiseBuffer = audioCtx.createBuffer(1, audioCtx.sampleRate, audioCtx.sampleRate);
+        var d = noiseBuffer.getChannelData(0);
+        for(var i=0;i<d.length;i++) d[i] = Math.random()*2-1;
+      }catch(e){ audioCtx = null; }
+    }
+    if(audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+  }
+  function noiseBurst(opts){
+    if(!soundOn || !audioCtx || !noiseBuffer) return;
+    opts = opts || {};
+    var dur = opts.dur || 0.15;
+    var src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    var filter = audioCtx.createBiquadFilter();
+    filter.type = opts.filterType || "bandpass";
+    filter.frequency.value = opts.freq || 1500;
+    filter.Q.value = opts.q || 1;
+    if(opts.freqTo){
+      filter.frequency.setValueAtTime(opts.freq||1500, audioCtx.currentTime);
+      filter.frequency.linearRampToValueAtTime(opts.freqTo, audioCtx.currentTime+dur);
+    }
+    var gain = audioCtx.createGain();
+    var peak = opts.gain || 0.16;
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(peak, audioCtx.currentTime + Math.min(0.02,dur*0.3));
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur);
+    src.connect(filter).connect(gain).connect(audioCtx.destination);
+    src.start();
+    src.stop(audioCtx.currentTime + dur + 0.02);
+  }
+  function tone(opts){
+    if(!soundOn || !audioCtx) return;
+    opts = opts || {};
+    var dur = opts.dur || 0.15;
+    var osc = audioCtx.createOscillator();
+    osc.type = opts.type || "sine";
+    osc.frequency.setValueAtTime(opts.freq||440, audioCtx.currentTime);
+    if(opts.freqTo) osc.frequency.linearRampToValueAtTime(opts.freqTo, audioCtx.currentTime+dur);
+    var gain = audioCtx.createGain();
+    var peak = opts.gain || 0.12;
+    gain.gain.setValueAtTime(0, audioCtx.currentTime);
+    gain.gain.linearRampToValueAtTime(peak, audioCtx.currentTime + 0.01);
+    gain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + dur);
+    osc.connect(gain).connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur + 0.02);
+  }
+  function playCrinkle(){
+    for(var i=0;i<5;i++){
+      (function(delay){
+        setTimeout(function(){
+          noiseBurst({dur:0.05+Math.random()*0.04, freq:900+Math.random()*1800, filterType:"bandpass", q:2, gain:0.12});
+        }, delay);
+      })(i*70 + Math.random()*30);
+    }
+  }
+  function playShred(){ noiseBurst({dur:0.7, freq:2600, filterType:"bandpass", q:1.2, gain:0.14}); }
+  function playGlassBreak(){
+    noiseBurst({dur:0.14, freq:4500, filterType:"highpass", gain:0.18});
+    tone({dur:0.16, freq:110, freqTo:60, type:"sine", gain:0.16});
+    for(var i=0;i<4;i++){
+      (function(delay){
+        setTimeout(function(){ tone({dur:0.05, freq:2500+Math.random()*2500, type:"sine", gain:0.05}); }, delay);
+      })(60+i*70);
+    }
+  }
+  function playCrackle(){ noiseBurst({dur:0.05+Math.random()*0.05, freq:1400+Math.random()*2600, filterType:"bandpass", q:2.4, gain:0.09}); }
+  function playPop(){ tone({dur:0.09, freq:520+Math.random()*160, freqTo:140, type:"triangle", gain:0.14}); }
+  function playSquish(){ noiseBurst({dur:0.16, freq:1300, freqTo:280, filterType:"lowpass", gain:0.1}); }
+  function playBoing(){ tone({dur:0.22, freq:180, freqTo:380, type:"sine", gain:0.1}); }
+  function playShh(){ noiseBurst({dur:0.08, freq:3200, filterType:"bandpass", q:1.5, gain:0.05}); }
+  function playClink(){ noiseBurst({dur:0.12, freq:400, filterType:"lowpass", gain:0.12}); tone({dur:0.08, freq:1800, type:"sine", gain:0.05}); }
+
+  $("soundBtn").addEventListener("click", function(){
+    haptic(6);
+    soundOn = !soundOn;
+    if(soundOn) ensureAudio();
+    this.textContent = "Sound: " + (soundOn ? "on" : "off");
+    this.setAttribute("aria-pressed", soundOn ? "true" : "false");
+  });
+
+  /* ================= PARTICLES ================= */
+  function spawnParticle(container, opts){
+    var el = document.createElement("div");
+    el.className = "particle";
+    el.style.left = opts.x + "px";
+    el.style.top = opts.y + "px";
+    el.style.width = (opts.w||8) + "px";
+    el.style.height = (opts.h||8) + "px";
+    if(opts.background) el.style.background = opts.background;
+    if(opts.clipPath) el.style.clipPath = opts.clipPath;
+    if(opts.borderRadius != null) el.style.borderRadius = opts.borderRadius;
+    if(opts.boxShadow) el.style.boxShadow = opts.boxShadow;
+    if(opts.zIndex) el.style.zIndex = opts.zIndex;
+    el.style.setProperty("--dx",(opts.dx||0)+"px");
+    el.style.setProperty("--dy",(opts.dy||0)+"px");
+    el.style.setProperty("--rot",(opts.rot||0)+"deg");
+    el.style.setProperty("--scale-end", opts.scaleEnd!=null?opts.scaleEnd:1);
+    el.style.setProperty("--dur",(opts.duration||700)+"ms");
+    el.style.setProperty("--delay",(opts.delay||0)+"ms");
+    container.appendChild(el);
+    el.addEventListener("animationend", function(){ el.remove(); });
+    return el;
+  }
+
+  /* ================= PERSISTENCE ================= */
+  var STORE_KEY = "wreckroom_v1";
+  function todayStr(){ var d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); }
+  function loadData(){
+    var def = {total:0, todayDate:todayStr(), todayCount:0, methods:{crumple:0,shred:0,smash:0,burn:0}, pops:0, squishes:0};
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return def;
+      var p = JSON.parse(raw);
+      var merged = Object.assign({}, def, p);
+      merged.methods = Object.assign({}, def.methods, p.methods||{});
+      if(merged.todayDate !== todayStr()){ merged.todayDate = todayStr(); merged.todayCount = 0; }
+      return merged;
+    }catch(e){ return def; }
+  }
+  function saveData(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){} }
+  var data = loadData();
+
+  function bump(el){
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+  }
+  function renderStats(){
+    $("totalReleased").textContent = data.total;
+    $("todayReleased").textContent = data.todayCount;
+    $("binBadge").textContent = data.todayCount;
+    $("poppedCount").textContent = data.pops + " lifetime";
+    $("squishCount").textContent = data.squishes + " squishes";
+    var m = data.methods;
+    $("breakdown").textContent = m.crumple+" crumpled · "+m.shred+" shredded · "+m.smash+" smashed · "+m.burn+" burned";
+  }
+
+  /* ================= TABS ================= */
+  var tabDump = $("tabDump"), tabToys = $("tabToys"), panelDump = $("panelDump"), panelToys = $("panelToys");
+  function showTab(which){
+    var dumpActive = which === "dump";
+    tabDump.setAttribute("aria-selected", dumpActive ? "true":"false");
+    tabToys.setAttribute("aria-selected", dumpActive ? "false":"true");
+    panelDump.hidden = !dumpActive;
+    panelToys.hidden = dumpActive;
+  }
+  tabDump.addEventListener("click", function(){ haptic(6); showTab("dump"); });
+  tabToys.addEventListener("click", function(){ haptic(6); showTab("toys"); });
+
+  /* ================= DUMP ZONE ================= */
+  var stage = $("dumpStage");
+  var paperEl = $("paperEl");
+  var paperText = $("paperText");
+  var binEl = $("binEl");
+  var toolRow = $("toolRow");
+  var busy = false;
+
+  function stageRect(){ return stage.getBoundingClientRect(); }
+
+  function setToolsDisabled(disabled){
+    toolRow.querySelectorAll(".tool-btn").forEach(function(b){ b.disabled = disabled; });
+  }
+
+  function logMethod(method){
+    data.total += 1;
+    data.todayCount += 1;
+    data.methods[method] = (data.methods[method]||0) + 1;
+    saveData();
+    renderStats();
+    bump($("totalReleased"));
+    bump($("todayReleased"));
+  }
+
+  function resetPaper(){
+    paperEl.style.cssText = "";
+    paperEl.className = "paper";
+    paperText.value = "";
+    paperText.disabled = false;
+    var edge = paperEl.querySelector(".char-edge");
+    if(edge) edge.remove();
+    busy = false;
+    setToolsDisabled(false);
+  }
+
+  function doCrumple(){
+    ensureAudio();
+    busy = true; setToolsDisabled(true);
+    paperText.disabled = true;
+    playCrinkle();
+    haptic([10,15,10,15,10]);
+    paperEl.classList.add("crumpling");
+    paperEl.addEventListener("animationend", function onCrumple(){
+      paperEl.removeEventListener("animationend", onCrumple);
+      var pRect = paperEl.getBoundingClientRect();
+      var sRect = stageRect();
+      var binRect = binEl.getBoundingClientRect();
+      var fromCx = pRect.left + pRect.width/2 - sRect.left;
+      var fromCy = pRect.top + pRect.height/2 - sRect.top;
+      var toCx = binRect.left + binRect.width/2 - sRect.left;
+      var toCy = binRect.top + binRect.height/2 - sRect.top;
+      var dx = toCx - fromCx, dy = toCy - fromCy;
+      paperEl.style.setProperty("--toss-x", dx+"px");
+      paperEl.style.setProperty("--toss-y", dy+"px");
+      paperEl.style.setProperty("--toss-mid-x", (dx*0.5 + 30)+"px");
+      paperEl.style.setProperty("--toss-mid-y", (Math.min(dy,0) - 70)+"px");
+      paperEl.classList.add("tossing");
+      paperEl.addEventListener("animationend", function onToss(){
+        paperEl.removeEventListener("animationend", onToss);
+        playClink();
+        haptic(18);
+        for(var i=0;i<5;i++){
+          spawnParticle(stage, {
+            x: toCx, y: toCy, w:5, h:5, borderRadius:"50%",
+            background:"var(--ink-faint)",
+            dx:(Math.random()*40-20), dy:(Math.random()*-30-6), rot:Math.random()*180,
+            duration:400+Math.random()*150, scaleEnd:0.3
+          });
+        }
+        binEl.classList.remove("shake"); void binEl.offsetWidth; binEl.classList.add("shake");
+        logMethod("crumple");
+        resetPaper();
+      }, {once:true});
+    }, {once:true});
+  }
+
+  function doShred(){
+    ensureAudio();
+    busy = true; setToolsDisabled(true);
+    var rect = paperEl.getBoundingClientRect();
+    var sRect = stageRect();
+    var left = rect.left - sRect.left, top = rect.top - sRect.top;
+    var w = rect.width, h = rect.height;
+    var strips = 12, stripW = w/strips;
+    playShred();
+    haptic([12,8,12,8,12,8,12,8,12,8,12,8]);
+    paperEl.style.visibility = "hidden";
+    var maxDelay = 0, maxDur = 0;
+    for(var i=0;i<strips;i++){
+      var delay = i*18 + Math.random()*20;
+      var dur = 850 + Math.random()*250;
+      maxDelay = Math.max(maxDelay, delay); maxDur = Math.max(maxDur, dur);
+      spawnParticle(stage, {
+        x:left + i*stripW, y:top, w:stripW+0.5, h:h,
+        background:"var(--paper-bg) repeating-linear-gradient(to bottom, transparent 0 27px, var(--paper-line) 27px 28px)",
+        dx:(Math.random()*50-25), dy:h*1.7 + Math.random()*40, rot:(Math.random()*50-25),
+        duration:dur, delay:delay, scaleEnd:0.9
+      });
+    }
+    setTimeout(function(){
+      playClink();
+      logMethod("shred");
+      resetPaper();
+    }, maxDelay + maxDur + 60);
+  }
+
+  function doSmash(){
+    ensureAudio();
+    busy = true; setToolsDisabled(true);
+    var rect = paperEl.getBoundingClientRect();
+    var sRect = stageRect();
+    var left = rect.left - sRect.left, top = rect.top - sRect.top;
+    var w = rect.width, h = rect.height;
+    paperEl.style.visibility = "hidden";
+    stage.classList.remove("shake"); void stage.offsetWidth; stage.classList.add("shake");
+    playGlassBreak();
+    haptic([35,15,10]);
+    var cols = 4, rows = 3, cw = w/cols, ch = h/rows;
+    var cx = left + w/2, cy = top + h/2;
+    var maxDur = 0;
+    for(var r=0;r<rows;r++){
+      for(var c=0;c<cols;c++){
+        var x = left + c*cw, y = top + r*ch;
+        var shardCx = x + cw/2, shardCy = y + ch/2;
+        var dx = (shardCx - cx) * 1.8 + (Math.random()*30-15);
+        var dy = (shardCy - cy) * 1.4 + 60 + Math.random()*40;
+        var dur = 650 + Math.random()*220;
+        maxDur = Math.max(maxDur, dur);
+        function j(base){ return Math.max(6,Math.min(94, base + (Math.random()*26-13))); }
+        var clip = "polygon("+j(0)+"% "+j(0)+"%, "+j(100)+"% "+j(0)+"%, "+j(100)+"% "+j(100)+"%, "+j(0)+"% "+j(100)+"%)";
+        spawnParticle(stage, {
+          x:x, y:y, w:cw, h:ch, clipPath:clip,
+          background:"linear-gradient(135deg, rgba(255,255,255,0.65), rgba(160,210,230,0.35) 45%, rgba(110,160,190,0.5))",
+          boxShadow:"inset 0 0 0 1px rgba(255,255,255,0.5)",
+          dx:dx, dy:dy, rot:(Math.random()*260-130), duration:dur, delay:Math.random()*40, scaleEnd:0.5
+        });
+      }
+    }
+    setTimeout(function(){
+      logMethod("smash");
+      resetPaper();
+    }, maxDur + 80);
+  }
+
+  function doBurn(){
+    ensureAudio();
+    busy = true; setToolsDisabled(true);
+    paperText.disabled = true;
+    var edge = document.createElement("div");
+    edge.className = "char-edge";
+    paperEl.appendChild(edge);
+    var rect = paperEl.getBoundingClientRect();
+    var w = rect.width;
+
+    if(reducedMotion){
+      playCrackle();
+      haptic(15);
+      paperEl.style.transition = "opacity 0.4s ease";
+      paperEl.style.opacity = "0";
+      setTimeout(function(){ logMethod("burn"); resetPaper(); }, 420);
+      return;
+    }
+
+    var duration = 1500;
+    var start = performance.now();
+    var lastCrackle = 0, lastEmber = 0;
+    function frame(now){
+      var t = Math.min(1, (now - start) / duration);
+      var jitter = Math.sin(now/60) * 4;
+      var edgeX = t * (w + 20) - 10 + jitter;
+      edge.style.left = edgeX + "px";
+      paperEl.style.clipPath = "polygon("+ (t*100) +"% 0, 100% 0, 100% 100%, "+(t*100)+"% 100%)";
+
+      if(now - lastCrackle > 130 + Math.random()*100){
+        playCrackle();
+        haptic(6);
+        lastCrackle = now;
+      }
+      if(now - lastEmber > 70){
+        lastEmber = now;
+        var pRect = paperEl.getBoundingClientRect();
+        var sRect = stageRect();
+        var ex = (pRect.left - sRect.left) + edgeX;
+        var ey = (pRect.top - sRect.top) + Math.random()*pRect.height;
+        spawnParticle(stage, {
+          x:ex, y:ey, w:4, h:4, borderRadius:"50%",
+          background:"radial-gradient(circle, #ffe08a, var(--sun) 60%, transparent)",
+          dx:(Math.random()*20-10), dy:(-40-Math.random()*40), rot:0,
+          duration:500+Math.random()*300, scaleEnd:0.15
+        });
+      }
+
+      if(t < 1){
+        requestAnimationFrame(frame);
+      } else {
+        logMethod("burn");
+        resetPaper();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  toolRow.addEventListener("click", function(e){
+    var btn = e.target.closest(".tool-btn");
+    if(!btn || busy) return;
+    var method = btn.getAttribute("data-method");
+    if(method === "crumple") doCrumple();
+    else if(method === "shred") doShred();
+    else if(method === "smash") doSmash();
+    else if(method === "burn") doBurn();
+  });
+
+  /* ================= BUBBLE WRAP ================= */
+  var bubbleGrid = $("bubbleGrid");
+  var TOTAL_BUBBLES = 60;
+  function buildBubbles(){
+    bubbleGrid.innerHTML = "";
+    for(var i=0;i<TOTAL_BUBBLES;i++){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "bubble";
+      b.setAttribute("aria-label","Bubble "+(i+1));
+      bubbleGrid.appendChild(b);
+    }
+  }
+  function popBubble(b, evt){
+    if(b.classList.contains("popped")) return;
+    b.classList.add("popped");
+    playPop();
+    haptic(11);
+    data.pops += 1; saveData(); renderStats();
+    var r = b.getBoundingClientRect();
+    var gRect = bubbleGrid.getBoundingClientRect();
+    for(var i=0;i<3;i++){
+      spawnParticle(bubbleGrid, {
+        x: r.left - gRect.left + r.width/2, y: r.top - gRect.top + r.height/2,
+        w:4,h:4, borderRadius:"50%", background:"rgba(255,255,255,0.7)",
+        dx:(Math.random()*24-12), dy:(Math.random()*24-12), duration:260, scaleEnd:0.2
+      });
+    }
+  }
+  bubbleGrid.addEventListener("pointerdown", function(e){
+    var b = e.target.closest(".bubble");
+    if(b) popBubble(b, e);
+  });
+  bubbleGrid.addEventListener("pointerover", function(e){
+    if(e.buttons !== 1) return;
+    var b = e.target.closest(".bubble");
+    if(b) popBubble(b, e);
+  });
+  $("newSheetBtn").addEventListener("click", function(){
+    haptic(6);
+    bubbleGrid.querySelectorAll(".bubble.popped").forEach(function(b, i){
+      setTimeout(function(){ b.classList.remove("popped"); }, i*6);
+    });
+  });
+  buildBubbles();
+
+  /* ================= SLIME ================= */
+  var slimeBlob = $("slimeBlob");
+  var slimeTray = $("slimeTray");
+  var slimeDragging = false, slimeOffsetX = 0, slimeOffsetY = 0, slimeX = 0, slimeY = 0;
+  slimeBlob.addEventListener("pointerdown", function(e){
+    ensureAudio();
+    slimeDragging = true;
+    slimeBlob.setPointerCapture(e.pointerId);
+    slimeBlob.classList.remove("wobble");
+    slimeBlob.classList.add("pressed");
+    playSquish();
+    haptic(14);
+    data.squishes += 1; saveData(); renderStats();
+    var trayRect = slimeTray.getBoundingClientRect();
+    var blobRect = slimeBlob.getBoundingClientRect();
+    slimeOffsetX = e.clientX - (blobRect.left + blobRect.width/2);
+    slimeOffsetY = e.clientY - (blobRect.top + blobRect.height/2);
+  });
+  slimeBlob.addEventListener("pointermove", function(e){
+    if(!slimeDragging) return;
+    var trayRect = slimeTray.getBoundingClientRect();
+    var cx = e.clientX - trayRect.left - slimeOffsetX - trayRect.width/2;
+    var cy = e.clientY - trayRect.top - slimeOffsetY - trayRect.height/2;
+    var maxX = trayRect.width/2 - 50, maxY = trayRect.height/2 - 50;
+    slimeX = Math.max(-maxX, Math.min(maxX, cx));
+    slimeY = Math.max(-maxY, Math.min(maxY, cy));
+    slimeBlob.style.transform = "translate("+slimeX+"px,"+slimeY+"px) scale(1.32,0.62)";
+  });
+  function releaseSlime(e){
+    if(!slimeDragging) return;
+    slimeDragging = false;
+    slimeBlob.classList.remove("pressed");
+    slimeBlob.style.transform = "translate("+slimeX+"px,"+slimeY+"px)";
+    slimeBlob.classList.add("wobble");
+    playBoing();
+    haptic([6,25,10]);
+  }
+  slimeBlob.addEventListener("pointerup", releaseSlime);
+  slimeBlob.addEventListener("pointercancel", releaseSlime);
+  slimeBlob.addEventListener("animationend", function(){ slimeBlob.classList.remove("wobble"); });
+
+  /* ================= SAND TRAY ================= */
+  var sandCanvas = $("sandCanvas");
+  var sctx = sandCanvas.getContext("2d");
+  var sandDown = false, sandLast = null, lastShh = 0;
+
+  function drawSandBase(){
+    var w = sandCanvas.width, h = sandCanvas.height;
+    var grad = sctx.createLinearGradient(0,0,0,h);
+    grad.addColorStop(0, "#E4C989");
+    grad.addColorStop(1, "#CBA968");
+    sctx.fillStyle = grad;
+    sctx.fillRect(0,0,w,h);
+    sctx.globalAlpha = 1;
+    for(var i=0;i<1400;i++){
+      var x = Math.random()*w, y = Math.random()*h;
+      sctx.fillStyle = Math.random() > 0.5 ? "rgba(255,255,255,0.10)" : "rgba(90,60,25,0.08)";
+      sctx.fillRect(x, y, 1.4, 1.4);
+    }
+  }
+  function sizeCanvas(){
+    var rect = sandCanvas.getBoundingClientRect();
+    sandCanvas.width = Math.max(200, Math.round(rect.width));
+    sandCanvas.height = 220;
+    drawSandBase();
+  }
+  function rakeSegment(x0,y0,x1,y1){
+    var dx = x1-x0, dy = y1-y0;
+    var len = Math.hypot(dx,dy) || 1;
+    var nx = -dy/len, ny = dx/len;
+    [-9,0,9].forEach(function(o){
+      var ox = nx*o, oy = ny*o;
+      sctx.lineCap = "round";
+      sctx.strokeStyle = "rgba(90,60,25,0.28)";
+      sctx.lineWidth = 5;
+      sctx.beginPath(); sctx.moveTo(x0+ox+1,y0+oy+1); sctx.lineTo(x1+ox+1,y1+oy+1); sctx.stroke();
+      sctx.strokeStyle = "rgba(255,244,214,0.4)";
+      sctx.lineWidth = 3;
+      sctx.beginPath(); sctx.moveTo(x0+ox-1,y0+oy-1); sctx.lineTo(x1+ox-1,y1+oy-1); sctx.stroke();
+    });
+  }
+  sandCanvas.addEventListener("pointerdown", function(e){
+    ensureAudio();
+    haptic(5);
+    sandDown = true;
+    sandCanvas.setPointerCapture(e.pointerId);
+    var r = sandCanvas.getBoundingClientRect();
+    sandLast = {x:e.clientX-r.left, y:e.clientY-r.top};
+  });
+  sandCanvas.addEventListener("pointermove", function(e){
+    if(!sandDown) return;
+    var r = sandCanvas.getBoundingClientRect();
+    var p = {x:e.clientX-r.left, y:e.clientY-r.top};
+    if(sandLast) rakeSegment(sandLast.x, sandLast.y, p.x, p.y);
+    sandLast = p;
+    var now = performance.now();
+    if(now - lastShh > 90){ playShh(); lastShh = now; }
+  });
+  function sandUp(){ sandDown = false; sandLast = null; }
+  sandCanvas.addEventListener("pointerup", sandUp);
+  sandCanvas.addEventListener("pointercancel", sandUp);
+  sandCanvas.addEventListener("pointerleave", sandUp);
+  $("smoothSandBtn").addEventListener("click", function(){ haptic(6); drawSandBase(); });
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(sizeCanvas, 200);
+  });
+
+  /* ================= INIT ================= */
+  renderStats();
+  sizeCanvas();
+})();
+</script>
