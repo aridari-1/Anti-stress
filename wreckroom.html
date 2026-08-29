@@ -171,6 +171,22 @@
   .toy-card.wide{grid-column:1 / -1;}
   @media (max-width:640px){ .toy-grid{grid-template-columns:1fr;} }
   .toy-card{background:var(--board-panel-2); border:1px solid var(--hairline); border-radius:16px; padding:1.1rem; display:flex; flex-direction:column; gap:0.8rem;}
+
+  /* toy pager (phone: one game per screen) */
+  .toy-pager{display:none; align-items:center; justify-content:center; gap:1.1rem; margin-bottom:0.9rem;}
+  .pager-arrow{
+    background:var(--board-panel-2); border:1px solid var(--hairline); color:var(--ink);
+    width:40px; height:40px; border-radius:50%; font-size:1.4rem; line-height:1; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; touch-action:manipulation;
+    user-select:none; -webkit-touch-callout:none; transition:transform 0.1s ease;
+  }
+  .pager-arrow:active{transform:scale(0.88);}
+  .pager-dots{display:flex; align-items:center; gap:0.45rem;}
+  .pager-dots .dot{
+    width:8px; height:8px; border-radius:50%; background:var(--hairline); cursor:pointer;
+    border:none; padding:0; transition:all 0.2s ease; touch-action:manipulation;
+  }
+  .pager-dots .dot.active{background:var(--accent); width:22px; border-radius:5px;}
   .toy-head{display:flex; align-items:baseline; justify-content:space-between;}
   .toy-head h3{font-size:1.05rem;}
   .toy-stat{font-size:0.78rem; color:var(--ink-faint);}
@@ -238,6 +254,13 @@
     .bubble-grid{grid-template-columns:repeat(6,1fr); gap:8px;}
     .slime-tray{height:200px;}
     .slime-blob{width:130px; height:130px; margin:-65px 0 0 -65px;}
+    .toy-pager{display:flex;}
+    .toy-grid{gap:0;}
+    .toy-card{min-height:min(62vh,420px); justify-content:center;}
+    .toy-card[hidden]{display:none;}
+  }
+  @media (min-width:601px){
+    .toy-card[hidden]{display:flex !important;}
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -293,14 +316,24 @@
   </section>
 
   <section id="panelToys" class="panel" role="tabpanel" aria-labelledby="tabToys" hidden>
+    <div class="toy-pager" id="toyPager">
+      <button class="pager-arrow" id="toyPrev" aria-label="Previous toy" type="button">&#8249;</button>
+      <div class="pager-dots" id="toyDots">
+        <button class="dot active" data-index="0" aria-label="Bubble wrap" type="button"></button>
+        <button class="dot" data-index="1" aria-label="Slime" type="button"></button>
+        <button class="dot" data-index="2" aria-label="Sand tray" type="button"></button>
+      </div>
+      <button class="pager-arrow" id="toyNext" aria-label="Next toy" type="button">&#8250;</button>
+    </div>
+
     <div class="toy-grid">
-      <div class="toy-card">
+      <div class="toy-card" data-toy="bubbles">
         <div class="toy-head"><h3>Bubble wrap</h3><span class="toy-stat mono" id="poppedCount">0/60</span></div>
         <div class="bubble-grid" id="bubbleGrid"></div>
         <button class="btn ghost small" id="newSheetBtn">New sheet</button>
       </div>
 
-      <div class="toy-card">
+      <div class="toy-card" data-toy="slime">
         <div class="toy-head"><h3>Slime</h3><span class="toy-stat mono" id="squishCount">0 squishes</span></div>
         <div class="slime-tray" id="slimeTray">
           <div class="slime-blob" id="slimeBlob"></div>
@@ -308,7 +341,7 @@
         <p class="toy-hint">Press, drag, let go</p>
       </div>
 
-      <div class="toy-card wide">
+      <div class="toy-card wide" data-toy="sand">
         <div class="toy-head"><h3>Sand tray</h3></div>
         <canvas id="sandCanvas" class="sand-canvas"></canvas>
         <button class="btn ghost small" id="smoothSandBtn">Smooth sand</button>
@@ -485,6 +518,27 @@
   }
   tabDump.addEventListener("click", function(){ haptic(6); showTab("dump"); });
   tabToys.addEventListener("click", function(){ haptic(6); showTab("toys"); });
+
+  /* ================= TOY PAGER (one game per screen on phone) ================= */
+  var TOY_ORDER = ["bubbles","slime","sand"];
+  var toyCards = document.querySelectorAll(".toy-card");
+  var toyDots = document.querySelectorAll("#toyDots .dot");
+  var toyIndex = 0;
+  function showToy(i){
+    toyIndex = (i + TOY_ORDER.length) % TOY_ORDER.length;
+    var key = TOY_ORDER[toyIndex];
+    toyCards.forEach(function(card){ card.hidden = (card.getAttribute("data-toy") !== key); });
+    toyDots.forEach(function(d, idx){ d.classList.toggle("active", idx === toyIndex); });
+    if(key === "sand" && sandCanvas){
+      var liveW = sandCanvas.getBoundingClientRect().width;
+      if(liveW > 0 && Math.abs(liveW - sandCanvas.width) > 4) sizeCanvas();
+    }
+  }
+  $("toyPrev").addEventListener("click", function(){ haptic(6); showToy(toyIndex - 1); });
+  $("toyNext").addEventListener("click", function(){ haptic(6); showToy(toyIndex + 1); });
+  toyDots.forEach(function(d){
+    d.addEventListener("click", function(){ haptic(6); showToy(parseInt(d.getAttribute("data-index"), 10)); });
+  });
 
   /* ================= DUMP ZONE ================= */
   var stage = $("dumpStage");
@@ -856,5 +910,6 @@
   /* ================= INIT ================= */
   renderStats();
   sizeCanvas();
+  showToy(0);
 })();
 </script>
